@@ -19,6 +19,7 @@ data/inbox_state.json
 data/email_seen.json
 data/sessions.json
 data/clients.json
+data/client_tracker.json
 data/stock.json
 data/sheet_messages.json
 data/team_hosts.json

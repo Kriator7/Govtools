@@ -82,7 +82,19 @@ Wrong or missing staff identity replies `That command is for TrueHold staff only
 4. `python -m wellness_agent configure-telegram` — customer command menu by default; staff `/inbox` only on operator chats.
 5. `python -m wellness_agent telegram-poll` — stays up: if getUpdates or the process dies, it restarts. `python -m wellness_agent telegram-status` shows whether the heartbeat is fresh. Production wrapper: `bash scripts/keep_telegram_poll.sh` (only one copy).
 6. In Telegram as a customer: `/start` for the welcome, tap one name, order 1–3 vials, then share a phone if asked. `/schedule` shows `trueholdwellness@gmail.com` as a tappable email that opens the client’s mail app with our address filled in.
-7. In Telegram as staff: `/inbox` and `/stock` after allowlisting.
+7. In Telegram as staff: `/inbox`, `/stock`, `/clients`, and `/client <name>` after allowlisting.
+
+### Client tracker (trueholdwellness@gmail.com Drive)
+
+Live ledger is the TrueHold Wellness Google Drive (Finder: `/Users/castlerok/Library/CloudStorage/GoogleDrive-trueholdwellness@gmail.com/My Drive`, folder **TrueHold Wellness — Client Tracker**). Native Sheets there are Drive files; download CSV, then:
+
+```bash
+python -m wellness_agent client-import ~/Downloads/TrueHold\ Wellness\ —\ Clients.csv
+python -m wellness_agent clients
+python -m wellness_agent client Stacy
+```
+
+Missing phone/email/purchase fields stay blank. Similar names are listed for a THW-id pick — they are not merged. Customers never see `/clients`.
 
 Rebuild picture cards and brand graphics:
 

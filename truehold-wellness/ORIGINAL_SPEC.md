@@ -80,6 +80,7 @@ Bot API: https://core.telegram.org/bots/api (`sendPhoto`, `InlineKeyboardMarkup`
 | `/menu` | Customer | Quick menu — tap one name, then that tile |
 | `/help` `/schedule` | Customer | Short help / team contact |
 | `/inbox` | Staff only | Full business-inbox snapshot; private allowlisted chat only |
+| `/clients` `/client` | Staff only | Business Drive client tracker (plan, last purchase, due) |
 | `/staff` `/admin` `/operator` `/grant` | Nobody | Always denied. Cannot grant admin |
 | `/product <name>` | Hidden | Locked inventory PDF |
 | `/order <detail>` | Hidden | Interest order; staff notify; no inbox leak to the customer |

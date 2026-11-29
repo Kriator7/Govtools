@@ -51,6 +51,19 @@ def test_cli_rejects_crypto_trigger():
         main(["compose", "--type", "btc_threshold"])
 
 
+def test_client_cli_imports_demo_csv(capsys, tmp_path):
+    from pathlib import Path
+
+    csv_path = Path(__file__).resolve().parent / "fixtures" / "client_tracker_demo.csv"
+    assert main(["client-import", str(csv_path)]) == 0
+    imported = json.loads(capsys.readouterr().out)
+    assert imported["imported"] == 3
+    assert main(["client", "THW-DEMO-LEE"]) == 0
+    out = capsys.readouterr().out
+    assert "THW-DEMO-LEE" in out
+    assert "not on file" in out
+
+
 def test_whoami_requires_live_token(capsys, monkeypatch):
     monkeypatch.setenv("TELEGRAM_MODE", "mock")
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)

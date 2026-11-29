@@ -81,6 +81,20 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Folder of Finder exports. Defaults to data/imports/legacy/",
     )
+    sub.add_parser(
+        "clients",
+        help="List TrueHold Wellness clients from the imported business Drive tracker",
+    )
+    client = sub.add_parser(
+        "client",
+        help="Look up one client (plan, last purchase, due). Does not invent missing fields",
+    )
+    client.add_argument("query", help="Name, alias, or THW-id")
+    client_import = sub.add_parser(
+        "client-import",
+        help="Import a CSV download of the trueholdwellness@gmail.com Clients sheet",
+    )
+    client_import.add_argument("path", help="CSV path from Drive File > Download")
     return parser
 
 
@@ -216,6 +230,39 @@ def main(argv: Sequence[str] | None = None) -> int:
             folder = PACKAGE_ROOT / folder
         result = ingest_legacy(folder)
         sys.stdout.write(json.dumps(result, indent=2) + "\n")
+        return 0
+    if args.command == "clients":
+        from wellness_agent.tracker import format_client_list
+
+        sys.stdout.write(format_client_list() + "\n")
+        return 0
+    if args.command == "client":
+        from wellness_agent.tracker import format_lookup
+
+        sys.stdout.write(format_lookup(args.query) + "\n")
+        return 0
+    if args.command == "client-import":
+        from pathlib import Path
+
+        from wellness_agent.tracker import import_csv_file, tracker_path
+
+        csv_path = Path(args.path)
+        if not csv_path.is_file():
+            sys.stderr.write(f"error: missing CSV {csv_path}\n")
+            return 1
+        rows = import_csv_file(csv_path)
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "ok": True,
+                    "imported": len(rows),
+                    "path": str(tracker_path()),
+                    "ids": [row["client_id"] for row in rows],
+                },
+                indent=2,
+            )
+            + "\n"
+        )
         return 0
     alert = compose_alert(_trigger_from_args(args))
     if args.command == "compose":

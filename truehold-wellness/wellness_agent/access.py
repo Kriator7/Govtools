@@ -16,7 +16,7 @@ import os
 
 STAFF_DENIED = "That command is for TrueHold staff only."
 PRIVILEGED_COMMANDS = frozenset(
-    {"inbox", "stock", "staff", "operator", "admin", "grant", "promo"}
+    {"inbox", "stock", "staff", "operator", "admin", "grant", "promo", "client", "clients"}
 )
 
 
