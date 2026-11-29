@@ -1,0 +1,37 @@
+name: wellness-checkin
+
+# 21-day reorder check-in. Not proof the client is due for another product.
+# GitHub only runs `schedule` on the default branch (main).
+# https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
+# 45 15 * * * UTC ≈ 07:45 America/Los_Angeles during PST.
+on:
+  schedule:
+    - cron: "45 15 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: wellness-checkin
+  cancel-in-progress: true
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: truehold-wellness
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install truehold-wellness
+        run: python -m pip install -e .
+      - name: Run due 21-day check-ins
+        env:
+          WELLNESS_SMTP_USERNAME: ${{ secrets.WELLNESS_SMTP_USERNAME }}
+          WELLNESS_SMTP_PASSWORD: ${{ secrets.WELLNESS_SMTP_PASSWORD }}
+          WELLNESS_STAMP_FROM: ${{ secrets.WELLNESS_SMTP_USERNAME }}
+          WELLNESS_SMS_WEBHOOK_URL: ${{ secrets.WELLNESS_SMS_WEBHOOK_URL }}
+        run: python -m wellness_agent checkin-run

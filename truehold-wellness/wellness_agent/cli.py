@@ -145,6 +145,31 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Build and log the report but do not SMTP-send it",
     )
+    checkin = sub.add_parser(
+        "checkin",
+        help="Preview or send the 21-day reorder check-in for one accepted invoice",
+    )
+    checkin.add_argument("--invoice-id", required=True)
+    checkin.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Build the check-in without sending mail or text",
+    )
+    checkin_run = sub.add_parser(
+        "checkin-run",
+        help="Send due 21-day check-ins on the consented channel only",
+    )
+    checkin_run.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List due check-ins without sending",
+    )
+    checkin_reply = sub.add_parser(
+        "checkin-reply",
+        help="Record a client reply to a check-in (YES is a request, not payment)",
+    )
+    checkin_reply.add_argument("--invoice-id", required=True)
+    checkin_reply.add_argument("--text", required=True)
     return parser
 
 
@@ -361,6 +386,50 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         sys.stderr.write(f"{result['status']}: {result.get('error') or 'email not sent'}\n")
         return 0 if result["status"] == "queued_no_smtp" else 1
+    if args.command == "checkin":
+        from wellness_agent.checkin import invoice_by_id, preview_checkin, send_checkin
+
+        invoice = invoice_by_id(args.invoice_id)
+        if invoice is None:
+            sys.stderr.write(f"No invoice {args.invoice_id}\n")
+            return 1
+        result = send_checkin(invoice, dry_run=args.dry_run) if not args.dry_run else {
+            **preview_checkin(invoice),
+            "ok": True,
+            "status": "dry_run",
+            "skip_reason": None,
+        }
+        if args.dry_run:
+            from wellness_agent.checkin import skip_reason
+
+            reason = skip_reason(invoice)
+            result["skip_reason"] = reason
+            result["ok"] = reason is None
+            sys.stdout.write(result.get("body") or "")
+            if reason:
+                sys.stderr.write(f"skipped: {reason}\n")
+                return 0
+            sys.stderr.write(f"dry-run: {result.get('channel')} check-in built; not sent\n")
+            return 0
+        sys.stdout.write(result.get("body") or "")
+        sys.stderr.write(f"{result['status']}: {result.get('skip_reason') or result.get('to')}\n")
+        return 0 if result.get("ok") or result.get("status") in {"queued_no_smtp", "queued_no_sms", "skipped"} else 1
+    if args.command == "checkin-run":
+        from wellness_agent.checkin import run_due_checkins
+
+        result = run_due_checkins(dry_run=args.dry_run)
+        sys.stdout.write(json.dumps(result, indent=2, default=str) + "\n")
+        return 0
+    if args.command == "checkin-reply":
+        from wellness_agent.checkin import invoice_by_id, record_reply
+
+        invoice = invoice_by_id(args.invoice_id)
+        if invoice is None:
+            sys.stderr.write(f"No invoice {args.invoice_id}\n")
+            return 1
+        result = record_reply(invoice, args.text)
+        sys.stdout.write(json.dumps(result, indent=2, default=str) + "\n")
+        return 0
     alert = compose_alert(_trigger_from_args(args))
     if args.command == "compose":
         if args.json:
