@@ -415,6 +415,13 @@ def handle_telegram_update(payload: dict, telegram) -> dict:
             "product": None,
         }
 
+    if text:
+        from wellness_agent.checkin import maybe_handle_inbound_reply
+
+        handled = maybe_handle_inbound_reply(text, telegram=telegram, chat_id=chat_id)
+        if handled:
+            return handled
+
     if text and (is_salutation(text) or is_salutation(command)):
         if intro_pending(chat_id):
             _send_introduction(telegram, chat_id)

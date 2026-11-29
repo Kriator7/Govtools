@@ -21,6 +21,9 @@ data/sessions.json
 data/clients.json
 data/clients_roster.json
 data/stamp_log.jsonl
+data/invoices.json
+data/checkin_log.jsonl
+data/checkin_private.jsonl
 data/stock.json
 data/sheet_messages.json
 data/team_hosts.json

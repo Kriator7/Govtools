@@ -121,6 +121,7 @@ python -m wellness_agent lots
 python -m wellness_agent stamp
 python -m wellness_agent stamp-email --invoice-id THW-INV-EXAMPLE --dry-run
 python -m wellness_agent daily-report --dry-run
+python -m wellness_agent checkin --invoice-id THW-INV-EXAMPLE --dry-run
 python -m wellness_agent product klow
 python -m wellness_agent.inventory.build_pdfs
 python -m wellness_agent.inventory.build_workbook
@@ -153,6 +154,28 @@ python -m wellness_agent stamp-email --to trueholdcrypto@gmail.com --reason dail
 ```
 
 SMTP uses `WELLNESS_SMTP_USERNAME` / `WELLNESS_SMTP_PASSWORD` (Gmail app password; [Google app passwords](https://support.google.com/accounts/answer/185833)). `WELLNESS_STAMP_TO` defaults to `trueholdwellness@gmail.com`. `WELLNESS_DAILY_REPORT_TO` defaults to `trueholdcrypto@gmail.com`. Without SMTP the stamp is still logged at `data/stamp_log.jsonl`. Client roster: `wellness_agent/inventory/clients_roster.json`.
+
+## 21-day reorder check-in
+
+Twenty-one days after an **accepted** invoice is a check-in, not proof the client is due for another product. The message asks whether they want to reorder or have us check back later. It does not assume a refill and does not recommend NAD+, Semax, or any other SKU.
+
+```bash
+python -m wellness_agent checkin --invoice-id THW-INV-KLOW-1 --dry-run
+python -m wellness_agent checkin-run --dry-run
+python -m wellness_agent checkin-reply --invoice-id THW-INV-KLOW-1 --text YES
+```
+
+Rules:
+
+1. Trigger 21 days after the accepted invoice date. Skip drafts, voids, cancelled orders, and test clients.
+2. Suppress if a newer accepted order or an active reorder conversation exists, or if that invoice already got a reminder.
+3. Use the client's actual first name and purchased product. Missing details skip the send — never guess.
+4. Send on the consented channel only (`email` or `sms`). Do not send both.
+5. YES is a refill **request**. Confirm availability, total, and pickup/delivery before preparing anything. YES is not payment.
+6. Record the reminder and the reply so the same invoice does not fire twice.
+7. Health updates stay in `data/checkin_private.jsonl`. Do not copy them onto the general client tracker.
+
+SMS needs `WELLNESS_SMS_WEBHOOK_URL`. Email uses the same SMTP as invoice stamps. Invoices live in `data/invoices.json` (`WELLNESS_INVOICES_PATH`).
 
 Telegram: `/menu` then **View PDF in Telegram** sends the sheet. Every PDF is written for the milligram vial in stock (molecule, testing data, risks, FDA status, reconstitution, and U-100 / 0.5 mL syringe marks). Mix math is checked in `wellness_agent/inventory/protocol.py` before a sheet is built. The bot still does not dose in chat.
 
