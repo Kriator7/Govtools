@@ -1,0 +1,4 @@
+client_id,name,aliases,email,email_alt,phone,sms,las_vegas_resident,area,last_purchase,last_purchase_date,due_for,contact_gaps,status,source,notes
+THW-DEMO-CASEY,Casey Example,"Casey, Example",casey.example@example.com,,,+15555550100,,TRUE,"Las Vegas, NV",1 × KLOW 80 mg vial,2026-10-01,Next KLOW session ~2026-11-01,"email_alt",client,demo fixture,Demo row only. Not a live client.
+THW-DEMO-CASEY-B,Casey Exemplar,Casey B,casey.b@example.com,,,,,FALSE,,2 × Semax 10 mg vials,2026-09-15,Confirm whether still a client,"phone, sms",prospect,demo fixture,Second Casey on purpose. Do not silent-merge.
+THW-DEMO-LEE,Lee Sample,Lee,,,+15555550111,+15555550111,TRUE,"Henderson, NV",,,"Collect protocol notes","email",client,demo fixture,No purchase on file. Leave blank.

@@ -69,6 +69,7 @@ from wellness_agent.telegram_copy import (
     STAFF_COMMANDS,
     STAFF_HELP,
 )
+from wellness_agent.tracker import CLIENT_USAGE, format_client_list, format_lookup
 
 __all__ = [
     "BOT_COMMANDS",
@@ -144,6 +145,20 @@ def _record_phone(telegram, chat_id: str, phone: str, *, source: str, sender: di
 def _send_introduction(telegram, chat_id: str) -> None:
     send_introduction_menu(telegram, chat_id)
     mark_intro_played(chat_id)
+
+
+def _handle_client(telegram, chat_id: str, command: str, rest: str) -> dict:
+    query = rest.strip()
+    if command == "clients" or not query:
+        telegram.send_message(chat_id, format_client_list() if command == "clients" else CLIENT_USAGE)
+        return {
+            "ok": True,
+            "action": "clients" if command == "clients" else "client-help",
+            "chat_id": chat_id,
+            "staff": True,
+        }
+    telegram.send_message(chat_id, format_lookup(query))
+    return {"ok": True, "action": "client", "chat_id": chat_id, "staff": True, "query": query}
 
 
 def _handle_promo(telegram, chat_id: str, staff_id: str, rest: str) -> dict:
@@ -303,6 +318,8 @@ def handle_telegram_update(payload: dict, telegram) -> dict:
             return {"ok": True, "action": "stock", "chat_id": chat_id, "staff": True}
         if command == "promo" and staff:
             return _handle_promo(telegram, chat_id, user_id, _rest(text))
+        if command in {"client", "clients"} and staff:
+            return _handle_client(telegram, chat_id, command, _rest(text))
         telegram.send_message(chat_id, STAFF_DENIED)
         return {"ok": False, "action": "staff-denied", "chat_id": chat_id}
 

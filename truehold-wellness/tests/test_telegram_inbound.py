@@ -290,7 +290,7 @@ def test_staff_claim_from_telegram_never_grants(monkeypatch):
 
 def test_admin_and_operator_commands_never_grant():
     tg = _FakeTelegram()
-    for command in ("/admin", "/operator", "/grant", "/staff", "/stock", "/promo"):
+    for command in ("/admin", "/operator", "/grant", "/staff", "/stock", "/promo", "/clients", "/client"):
         result = handle_telegram_update(_msg(command, chat_id=88, user_id=88), tg)
         assert result["action"] == "staff-denied"
 

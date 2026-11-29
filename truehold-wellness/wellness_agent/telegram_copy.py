@@ -83,6 +83,8 @@ STAFF_HELP = (
     f"Staff mode on @{REQUIRED_USERNAME}. Customers do not see these commands.\n"
     "/inbox — full business inbox snapshot\n"
     "/stock — on-hand inventory\n"
+    "/clients — TrueHold Wellness client tracker (trueholdwellness@gmail.com Drive)\n"
+    "/client <name or THW-id> — plan, last purchase, due; missing fields stay blank\n"
     "/promo — list promotion drafts (sales never auto-run)\n"
     "/promo draft Headline | body — submit for approval\n"
     "/promo approve <id> or /promo reject <id>\n"
@@ -177,6 +179,8 @@ CUSTOMER_COMMANDS = (
 STAFF_COMMANDS = CUSTOMER_COMMANDS + (
     {"command": "inbox", "description": "Staff: full business inbox snapshot"},
     {"command": "stock", "description": "Staff: on-hand inventory"},
+    {"command": "clients", "description": "Staff: client tracker (business Drive)"},
+    {"command": "client", "description": "Staff: look up one client"},
     {"command": "promo", "description": "Staff: draft/approve sales (never auto)"},
 )
 
